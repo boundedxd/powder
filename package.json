@@ -1,0 +1,16 @@
+{
+  "name": "powder-toy-wasm",
+  "version": "1.0.0",
+  "description": "The Powder Toy - WebAssembly version",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["powder", "toy", "sandbox", "game"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

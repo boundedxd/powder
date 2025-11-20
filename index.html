@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Powder Toy - WASM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #FF8800 0%, #FF6600 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        #loading {
+            max-width: 200px;
+            max-height: 200px;
+        }
+        
+        canvas.emscripten {
+            border: 2px solid #FF8800;
+            box-shadow: 0 0 20px rgba(255, 136, 0, 0.5);
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+        
+        #status {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #FF8800;
+            z-index: 1000;
+            text-align: center;
+        }
+        
+        footer {
+            background: #0a0a0a;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.9em;
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>The Powder Toy</h1>
+        <p>WebAssembly Edition</p>
+    </header>
+    
+    <div class="container">
+        <p id="status" style="display: none;">Loading...</p>
+        <img id="loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23FF8800' stroke-width='4' stroke-dasharray='60 40' %3E%3CanimateTransform attributeName='transform' type='rotate' from='0 50 50' to='360 50 50' dur='1s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E" alt="Loading..."/>
+        <canvas style="display: none;" class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
+    </div>
+    
+    <footer>
+        <p>The Powder Toy - A falling sand physics sandbox game</p>
+    </footer>
+    
+    <script>
+        const variant = new URLSearchParams(window.location.search).get('variant') || 'powder';
+        
+        window.create_powder_loader = () => {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.onload = () => {
+                    resolve(window['create_' + variant]);
+                };
+                script.onerror = () => {
+                    reject(new Error('Failed to load ' + variant + '.js'));
+                };
+                document.head.appendChild(script);
+                script.src = '/powder.js';
+            });
+        };
+        
+        (() => {
+            const canvas = document.getElementById('canvas');
+            const status = document.getElementById('status');
+            const loading = document.getElementById('loading');
+            
+            window.mark_presentable = function() {
+                loading.style.display = 'none';
+                canvas.style.display = 'initial';
+            };
+            
+            window.onerror = (event) => {
+                status.innerText = 'Exception thrown, see JavaScript console';
+                status.style.display = 'initial';
+                console.error('Error:', event);
+            };
+            
+            create_powder_loader()
+                .then(create_powder => {
+                    create_powder({
+                        canvas: (() => {
+                            canvas.addEventListener("webglcontextlost", e => {
+                                alert('WebGL context lost. You will need to reload the page.');
+                                e.preventDefault();
+                            }, false);
+                            return canvas;
+                        })(),
+                        print: console.log,
+                        printErr: console.error,
+                    });
+                })
+                .catch(err => {
+                    status.innerText = 'Failed to load game: ' + err.message;
+                    status.style.display = 'initial';
+                    console.error('Load error:', err);
+                });
+        })();
+    </script>
+</body>
+</html>

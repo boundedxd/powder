@@ -1,0 +1,20 @@
+[build]
+  command = "npm install"
+  publish = "."
+
+[functions]
+  directory = "functions"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production]
+  command = "npm install"
+
+[context.deploy-preview]
+  command = "npm install"
+
+[context.branch-deploy]
+  command = "npm install"
